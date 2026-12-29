@@ -1,113 +1,205 @@
-@use '../../styles/variables' as var;
 @use '../../styles/mixins' as m;
 
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
 .weather-banner {
-  width: 100%;
-  background: var(--gray-0); 
-  padding: 8px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  position: sticky;
-  top: 0;
+  --banner-bg: var(--white-0);
+  --banner-icon: var(--point);
+  --banner-shadow: 0 16px 40px -8px rgba(15, 15, 26, 0.18);
+
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
   z-index: 1000;
+  color: var(--gray-1);
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+
+  // 다크 모드에서는 페이지보다 한 단계 밝은 면을 써서 떠 보이게 한다
+  [data-theme='dark'] & {
+    --banner-bg: var(--gray-6);
+    --banner-icon: var(--point-light);
+    --banner-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+  }
 
   @include m.mobile {
-    padding: 8px 14px;
+    right: 16px;
+    bottom: 16px;
   }
 
-  &__left {
+  svg {
+    display: block;
+    flex: none;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--banner-icon);
+    outline-offset: 2px;
+  }
+
+  // 스크린 리더에만 읽히는 문장
+  &__sr {
+    margin: 0;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  &__card,
+  &__chip {
+    border: 1px solid var(--gray-5);
+    background: var(--banner-bg);
+    box-shadow: var(--banner-shadow);
+    animation: weather-banner-in 0.4s $ease;
+  }
+
+  &__card {
+    box-sizing: border-box;
+    width: 328px;
+    max-width: calc(100vw - 32px);
+    padding: 12px 24px 18px;
+    border-radius: 24px;
+  }
+
+  &__top {
     display: flex;
     align-items: center;
-    gap: 10px;
+    margin-right: -12px;
+    color: var(--gray-2);
   }
 
-  &__icon-box {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: rgba(var(--white-0,0.5));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    
+  &__city {
+    flex: 1;
+    font-weight: 500;
   }
 
-  &__tag {
-    font-size: 16px;
-    color: var(--point);
-    font-weight:700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  &__btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
 
-    @include m.mobile {
-      font-size: 12px;
+    &:hover {
+      background: var(--gray-5);
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   }
 
-  &__text {
-    font-size: 16px;
-
-    color: var(--white-0);
-    @include m.mobile {
-      font-size: 12px;
-    }
-  }
-
-  &__right {
-    margin-left: 10px;
+  &__main {
     display: flex;
-    gap: 8px;
     align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 12px;
   }
 
   &__temp {
-    font-size: 16px;
+    display: block;
+    color: var(--gray-0);
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+  }
+
+  &__text {
+    margin: 0;
+    font-size: 17px;
     font-weight: 600;
-    color: var(--white-0);
-    background: rgba(255, 255, 255, 0.06);
-    border: 0.5px solid var(--gray-4);
-    border-radius: 4px;
-    padding: 2px 10px;
+  }
 
-    @include m.mobile {
-      font-size: 13px;
+  &__icon-box {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--banner-icon) 10%, var(--banner-bg));
+    color: var(--banner-icon);
+  }
+
+  &__info {
+    display: flex;
+    gap: 24px;
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--gray-5);
+
+    div {
+      display: flex;
+      gap: 8px;
+    }
+
+    dt {
+      color: var(--gray-2);
+      font-weight: 400;
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
   }
 
-  &__pill {
-    font-size: 14px;
-    color: var(--gray-5);
-    background:  rgba(255, 255, 255, 0.2);
-    border-radius: 20px;
-    padding: 2px 10px;
-    white-space: nowrap;
-
-    @include m.mobile{
-      display: none;
-      font-size: 11px;
-    }
-  }
-
-  &__close-btn {
-    position: absolute;
-    right: 24px;
-    background: none;
-    border: none;
+  &__chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 52px;
+    padding: 0 18px 0 12px;
+    border-radius: 99px;
+    color: inherit;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
     cursor: pointer;
-    color: var(--white-0);
-    font-size: 20px;
-    transition: color 0.2s;
-
-    @include m.mobile {
-      right: 14px;
-      font-size: 16px;
-    }
+    transition: border-color 0.15s;
 
     &:hover {
-      color: var(--white-0);
+      border-color: var(--banner-icon);
     }
-    
+
+    svg {
+      color: var(--banner-icon);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__card,
+    &__chip,
+    &__btn {
+      animation: none;
+      transition: none;
+    }
+  }
+}
+
+@keyframes weather-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }

@@ -1,56 +1,65 @@
 import { useState, useEffect } from 'react';
 
-const WMO_CODES = {
-    0: { label: '기분 좋은 맑음', icon: 'sun' },
-    1: { label: '햇살 가득한 날', icon: 'sun' },
-    2: { label: '뭉게구름 살짝', icon: 'partly-cloudy' },
-    3: { label: '포근하게 흐린 날', icon: 'cloud' },
-    45: { label: '몽글몽글 안개', icon: 'fog' },
-    48: { label: '앞이 보이지 않는 안개', icon: 'fog' },
-    51: { label: '속삭이는 이슬비', icon: 'drizzle' },
-    61: { label: '톡톡 내리는 비', icon: 'rain' },
-    63: { label: '시원하게 쏟아지는 비', icon: 'rain' },
-    71: { label: '포슬포슬 눈꽃', icon: 'snow' },
-    80: { label: '갑작스런 소나기', icon: 'rain' },
-    95: { label: '우르르 쾅쾅 뇌우', icon: 'thunder' },
-  }
+const SEOUL = { city: '서울', lat: 37.57, lon: 126.98 };
 
-export const useWeather = () => {
+const API_URL =
+  'https://api.open-meteo.com/v1/forecast' +
+  `?latitude=${SEOUL.lat}&longitude=${SEOUL.lon}` +
+  '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day' +
+  '&wind_speed_unit=ms&timezone=Asia%2FSeoul';
+
+// WMO 날씨 코드는 종류가 많아서 비슷한 날씨끼리 묶는다
+const WEATHER_GROUPS = [
+  { codes: [0, 1], label: '하늘이 맑아요', icon: 'sun', text: '맑음' },
+  { codes: [2], label: '구름이 조금 있어요', icon: 'partly-cloudy', text: '구름'},
+  { codes: [3], label: '흐린 날이에요', icon: 'cloud' ,text: '흐림'},
+  { codes: [45, 48], label: '안개가 짙어요', icon: 'fog',text: '안개'  },
+  { codes: [51, 53, 55], label: '이슬비가 내려요', icon: 'drizzle',text: '비'  },
+  { codes: [61, 63, 65], label: '우산을 챙기세요', icon: 'rain',text: '비'  },
+  { codes: [56, 57, 66, 67], label: '길이 얼 수 있어요', icon: 'rain' ,text: '눈' },
+  { codes: [80, 81, 82], label: '소나기가 내려요', icon: 'rain',text: '소나기'  },
+  { codes: [71, 73, 75, 77, 85, 86], label: '길이 미끄러울 수 있어요', icon: 'snow',text: '눈'  },
+  { codes: [95, 96, 99], label: '천둥번개를 주의하세요', icon: 'thunder',text: '천둥번개'  },
+];
+
+const getWeatherInfo = (code, isDay) => {
+  if (code <= 1 && !isDay) return { label: '맑은 밤이에요', icon: 'moon',text: '맑음' };
+
+  const group = WEATHER_GROUPS.find(({ codes }) => codes.includes(code));
+  return { label: group?.label ?? '오늘의 날씨예요', icon: group?.icon ?? 'cloud' };
+};
+
+// enabled가 false면 요청하지 않는다
+export const useWeather = (enabled = true) => {
   const [weather, setWeather] = useState(null);
-  const [city, setCity] = useState('위치 확인 중');
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!navigator.geolocation) {
-      setError('위치 정보를 지원하지 않는 브라우저입니다.');
-      return;
-    }
+    if (!enabled) return undefined;
 
-    navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+    const controller = new AbortController();
+
+    const fetchWeather = async () => {
       try {
-        const { latitude: lat, longitude: lon } = coords;
-        
-        // 도시명 가져오기
-        const geoRes = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=ko`);
-        const geoData = await geoRes.json();
-        setCity(geoData.address?.city || geoData.address?.county || '현재 위치');
+        const res = await fetch(API_URL, { signal: controller.signal });
+        if (!res.ok) throw new Error(`날씨 요청 실패: ${res.status}`);
 
-        // 날씨 데이터 가져오기
-        const meteoRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weathercode,windspeed_10m,relativehumidity_2m&timezone=auto`);
-        const meteoData = await meteoRes.json();
-        const cur = meteoData.current;
-
+        const { current } = await res.json();
         setWeather({
-          temp: Math.round(cur.temperature_2m),
-          wind: cur.windspeed_10m.toFixed(1),
-          humidity: cur.relativehumidity_2m,
-          ...WMO_CODES[cur.weathercode] ?? { label: '알 수 없음', icon: 'cloud' },
+          temp: Math.round(current.temperature_2m) || 0, // -0 방지
+          humidity: current.relative_humidity_2m,
+          wind: current.wind_speed_10m.toFixed(1),
+          ...getWeatherInfo(current.weather_code, current.is_day),
         });
       } catch (err) {
-        setError('날씨 정보를 불러오는 데 실패했습니다.');
+        if (err.name !== 'AbortError') setError(err);
       }
-    }, () => setError('위치 권한이 거부되었습니다.'));
-  }, []);
+    };
 
-  return { weather, city, error };
+    fetchWeather();
+
+    return () => controller.abort();
+  }, [enabled]);
+
+  return { weather, city: SEOUL.city, error };
 };

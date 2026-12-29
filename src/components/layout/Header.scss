@@ -2,9 +2,6 @@
 @use '../../styles/variables' as var;
 @use '../../styles/mixins' as m;
 
-.weather-banner + .header{
-    top: 40px;
-}
 .header{
     padding: 12px 24px;
     display: flex;
