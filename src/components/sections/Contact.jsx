@@ -30,10 +30,7 @@ export default function Contact() {
     <div className='contact' id='contact'>
       <div className="contact__inner">
         <p className="projects__eyebrow">Contact</p>
-        <h2 className="projects__title">함께 만들어요.</h2>
-        <p className="contact__txt">
-          퍼블리싱 완성도와 React 개발 경험을 바탕으로 <br />서비스의 품질을 함께 높이고 싶습니다.
-        </p>
+        <h2 className="projects__title">궁금한 점이 있다면 <br />편하게 연락 주세요</h2>
         <div className="contact__btn-flex">
           <a className="contact__btn" href="mailto:guswjd8389@gmail.com">
             <div className="contact__arrow">
@@ -55,16 +52,7 @@ export default function Contact() {
             <h3 className="contact__btn-title">개발 블로그</h3>
             <p className="contact__btn-desc">그동안 쓴 글을 확인해보세요</p>
           </a>
-          <a href={`${process.env.PUBLIC_URL}/오현정_이력서.pdf`} download="오현정_이력서.pdf" className="contact__btn download" onClick={handleClick}>
-            <div className="contact__arrow">
-              <LuArrowUpRight size={30}/>
-            </div>
-            <div className="contact__icon">
-              <LuDownload size={30}/>
-            </div>
-            <h3 className="contact__btn-title">이력서 다운로드</h3>
-            <p className="contact__btn-desc">PDF로 바로 받아보세요</p>
-          </a>
+          
         </div>
       </div>
       <footer>

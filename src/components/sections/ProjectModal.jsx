@@ -75,19 +75,6 @@ export default function ProjectModal({ project, onClose }) {
             </>
           )}
 
-          {/* 스크린샷 */}
-          <p className="modal__label">작업 화면</p>
-          <div className="screenshot-grid">
-            {screenshots.map((s, i) => (
-              <div key={i} className="screenshot-slot">
-                {s.src
-                  ? <img src={s.src} alt={s.label} />
-                  : <span>{s.label}</span>
-                }
-              </div>
-            ))}
-          </div>
-
           <div className="modal__tags">
             {project.tags.map((tag, i) => (
               <span key={i} className="modal__tag">{tag}</span>
